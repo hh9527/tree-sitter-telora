@@ -190,6 +190,7 @@ module.exports = grammar({
     decorator_path: $ => seq($.identifier, repeat(seq('::', $.identifier))),
 
     trait_binding: $ => seq(
+      repeat($.decorator),
       optional($.visibility),
       'trait',
       $.identifier,
@@ -198,7 +199,7 @@ module.exports = grammar({
       '}',
       ';',
     ),
-    trait_member: $ => seq($.identifier, ':', $.contract),
+    trait_member: $ => seq(repeat($.decorator), $.identifier, optional(seq(':', $.contract))),
 
     impl_binding: $ => seq(
       'impl',
@@ -287,6 +288,7 @@ module.exports = grammar({
       $.index_expr,
       $.section_expr,
       $.dot_postfix_expr,
+      $.splice_path_expr,
       $.static_path_expr,
       $.primary,
     ),
@@ -314,7 +316,10 @@ module.exports = grammar({
     type_apply_expr: $ => prec(26, seq($.expression, '@', $.type_arguments)),
     index_expr: $ => prec(24, seq($.expression, '[', $.expression, ']')),
     section_expr: $ => prec(22, seq($.expression, $.section_arguments)),
-    dot_postfix_expr: $ => prec.right(20, seq($.expression, '.', optional(choice($.postfix_intrinsic_suffix, $.projection_suffix, $.metadata_suffix, $.field_projection_suffix)))),
+    dot_postfix_expr: $ => prec.right(20, seq($.expression, '.', optional(choice($.postfix_intrinsic_suffix, $.projection_suffix, $.metadata_suffix, $.field_projection_suffix, $.splice_expr)))),
+    splice_expr: $ => seq('$', '(', $.expression, ')'),
+    splice_spread_expr: $ => seq('$', '(', '...', $.expression, ')'),
+    splice_path_expr: $ => prec(21, seq($.splice_expr, '::', $.identifier)),
     static_path_expr: $ => prec.right(21, $.static_path),
     static_path: $ => seq($.identifier, repeat1(seq('::', $.identifier))),
     field_projection_suffix: $ => seq('{', optional(seq($.field_projection_entry, repeat(seq(',', $.field_projection_entry)), optional(','))), '}'),
@@ -344,6 +349,7 @@ module.exports = grammar({
       $.if_expr,
       $.match_expr,
       $.return_expr,
+      $.splice_expr,
     ),
 
     int_expr: $ => /[0-9]+/,
@@ -358,7 +364,7 @@ module.exports = grammar({
 
     paren_expr: $ => seq('(', optional(seq($.array_item, repeat(seq(',', $.array_item)), optional(','))), ')'),
     array_expr: $ => seq('[', optional(seq($.array_item, repeat(seq(',', $.array_item)), optional(','))), ']'),
-    array_item: $ => choice($.spread_item, $.expression),
+    array_item: $ => choice($.spread_item, $.splice_spread_expr, $.expression),
     spread_item: $ => seq('...', $.expression),
 
     dict_expr: $ => prec.dynamic(1, seq('{', optional(seq($.dict_item, repeat(seq(',', $.dict_item)), optional(','))), '}')),
@@ -375,7 +381,7 @@ module.exports = grammar({
     parameters: $ => seq('(', optional(seq($.parameter, repeat(seq(',', $.parameter)), optional(','))), ')'),
     parameter: $ => seq($.identifier, optional(seq(':', $.expression))),
 
-    arguments: $ => seq('(', optional(seq($.expression, repeat(seq(',', $.expression)), optional(','))), ')'),
+    arguments: $ => seq('(', optional(seq(choice($.splice_spread_expr, $.expression), repeat(seq(',', choice($.splice_spread_expr, $.expression))), optional(','))), ')'),
     type_arguments: $ => seq('[', $.type_argument, repeat(seq(',', $.type_argument)), optional(','), ']'),
     type_argument: $ => choice($.expression, $.placeholder),
     section_arguments: $ => seq($.section_lparen, optional(seq($.argument, repeat(seq(',', $.argument)), optional(','))), ')'),
