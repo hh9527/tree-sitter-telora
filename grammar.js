@@ -89,6 +89,18 @@ module.exports = grammar({
     $.raw_start,
     $.raw_text,
     $.raw_end,
+    $.multi_string_start,
+    $.multi_raw_start,
+    $.multi_concat_start,
+    $.multi_bytes_start,
+    $.multi_line_prefix,
+    $.multi_text,
+    $.multi_raw_text,
+    $.multi_escape,
+    $.multi_concat_escape,
+    $.multi_bytes_escape,
+    $.multi_quote_end,
+    $.multi_concat_end,
   ],
 
   supertypes: $ => [
@@ -355,7 +367,7 @@ module.exports = grammar({
     int_expr: $ => /[0-9]+/,
     float_expr: $ => /[0-9]+(\.[0-9]+([eE][+-]?[0-9]+)?|[eE][+-]?[0-9]+)/,
     string_expr: $ => $.string_literal,
-    bytes_expr: $ => /b"([^"\\]|\\.)*"/,
+    bytes_expr: $ => choice(/b"([^"\\]|\\.)*"/, $.multiline_bytes),
     variable_expr: $ => $.identifier,
 
     named_intrinsic: $ => seq($.identifier, '!', '(', optional(seq($.expression, repeat(seq(',', $.expression)), optional(','))), ')'),
@@ -424,6 +436,8 @@ module.exports = grammar({
     string_literal: $ => choice(
       seq($.quote_start, repeat(choice($.string_text, $.escape_sequence)), $.quote_end),
       $.raw_string,
+      $.multiline_string,
+      $.multiline_raw_string,
     ),
     quote_start: $ => '"',
     raw_string: $ => seq($.raw_start, repeat($.raw_text), $.raw_end),
@@ -436,13 +450,68 @@ module.exports = grammar({
     // structural boundaries (a bare '`' or an interpolation '\{'), so the
     // parser's states keep fragments, interpolations and the embedded
     // expressions apart without any external-scanner state.
-    concat_string: $ => seq(
-      '`',
-      repeat(choice($.concat_fragment, alias($.concat_escape, $.escape_sequence), $.interpolation)),
-      '`',
+    concat_string: $ => choice(
+      seq(
+        '`',
+        repeat(choice($.concat_fragment, alias($.concat_escape, $.escape_sequence), $.interpolation)),
+        '`',
+      ),
+      $.multiline_concat_string,
     ),
     concat_fragment: $ => token.immediate(prec(1, /[^`\\]+/)),
     concat_escape: $ => token.immediate(/\\(u\{[^}`\r\n]*\}?|x[0-9A-Fa-f]{0,2}|[\u0009-\u000d\u0020\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]+|[^{\r\n])?/),
     interpolation: $ => seq('\\{', $.expression, '}'),
+
+    multiline_string: $ => seq(
+      $.multi_string_start,
+      $.newline,
+      repeat($.multiline_string_line),
+      $.multi_quote_end,
+    ),
+    multiline_string_line: $ => seq(
+      $.multi_line_prefix,
+      repeat(choice(alias($.multi_text, $.string_text), alias($.multi_escape, $.escape_sequence))),
+      $.newline,
+    ),
+
+    multiline_raw_string: $ => seq(
+      $.multi_raw_start,
+      $.newline,
+      repeat($.multiline_raw_line),
+      $.multi_quote_end,
+    ),
+    multiline_raw_line: $ => seq(
+      $.multi_line_prefix,
+      repeat(alias($.multi_raw_text, $.raw_text)),
+      $.newline,
+    ),
+
+    multiline_concat_string: $ => seq(
+      $.multi_concat_start,
+      $.newline,
+      repeat($.multiline_concat_line),
+      $.multi_concat_end,
+    ),
+    multiline_concat_line: $ => seq(
+      $.multi_line_prefix,
+      repeat(choice(
+        alias($.multi_text, $.concat_fragment),
+        alias($.multi_concat_escape, $.escape_sequence),
+        $.interpolation,
+      )),
+      $.newline,
+    ),
+
+    multiline_bytes: $ => seq(
+      $.multi_bytes_start,
+      $.newline,
+      repeat($.multiline_bytes_line),
+      $.multi_quote_end,
+    ),
+    multiline_bytes_line: $ => seq(
+      $.multi_line_prefix,
+      repeat(choice(alias($.multi_text, $.string_text), alias($.multi_bytes_escape, $.escape_sequence))),
+      $.newline,
+    ),
   },
 });

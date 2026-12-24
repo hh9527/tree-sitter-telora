@@ -37,10 +37,15 @@
 (string_expr) @string
 (string_pattern) @string
 (raw_string) @string
+(multiline_string) @string
+(multiline_raw_string) @string
 (concat_string) @string
+(multiline_concat_string) @string
 (concat_fragment) @string
 (escape_sequence) @string.escape
 (bytes_expr) @string
+(multiline_bytes) @string
+(multi_line_prefix) @punctuation.delimiter
 
 (constructor_pattern (identifier) @constant)
 (data_format) @constant.builtin

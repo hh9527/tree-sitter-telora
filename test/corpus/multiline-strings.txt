@@ -1,0 +1,285 @@
+==================
+Multiline string with indentation, empty line, trailing whitespace anchor, and escapes
+==================
+
+def s = """
+    | line 1
+    |
+    |   indented   \
+    | "quotes" """ \t\x41\u{1F600}
+    """;
+
+---
+
+(source_file
+  (newline)
+  (module_body
+    (module_binding
+      (def_binding
+        (spaces)
+        (identifier)
+        (spaces)
+        (spaces)
+        (primary
+          (string_expr
+            (string_literal
+              (multiline_string
+                (multi_string_start)
+                (newline)
+                (spaces)
+                (multiline_string_line
+                  (multi_line_prefix)
+                  (string_text)
+                  (newline))
+                (spaces)
+                (multiline_string_line
+                  (multi_line_prefix)
+                  (newline))
+                (spaces)
+                (multiline_string_line
+                  (multi_line_prefix)
+                  (string_text)
+                  (escape_sequence)
+                  (newline))
+                (spaces)
+                (multiline_string_line
+                  (multi_line_prefix)
+                  (string_text)
+                  (escape_sequence)
+                  (escape_sequence)
+                  (escape_sequence)
+                  (newline))
+                (spaces)
+                (multi_quote_end))))))))
+  (newline))
+
+==================
+Multiline raw string preserves backslashes, hashes, and triple quotes
+==================
+
+def r = r"""
+    | \d+ # not a comment
+    | """
+    """;
+
+---
+
+(source_file
+  (newline)
+  (module_body
+    (module_binding
+      (def_binding
+        (spaces)
+        (identifier)
+        (spaces)
+        (spaces)
+        (primary
+          (string_expr
+            (string_literal
+              (multiline_raw_string
+                (multi_raw_start)
+                (newline)
+                (spaces)
+                (multiline_raw_line
+                  (multi_line_prefix)
+                  (raw_text)
+                  (newline))
+                (spaces)
+                (multiline_raw_line
+                  (multi_line_prefix)
+                  (raw_text)
+                  (newline))
+                (spaces)
+                (multi_quote_end))))))))
+  (newline))
+
+==================
+Multiline concat string with interpolation and embedded triple backticks
+==================
+
+def c = ```
+    | hi \{ name }
+    | ```code```
+    ```;
+
+---
+
+(source_file
+  (newline)
+  (module_body
+    (module_binding
+      (def_binding
+        (spaces)
+        (identifier)
+        (spaces)
+        (spaces)
+        (primary
+          (concat_string
+            (multiline_concat_string
+              (multi_concat_start)
+              (newline)
+              (spaces)
+              (multiline_concat_line
+                (multi_line_prefix)
+                (concat_fragment)
+                (interpolation
+                  (spaces)
+                  (primary
+                    (variable_expr
+                      (identifier)))
+                  (spaces))
+                (newline))
+              (spaces)
+              (multiline_concat_line
+                (multi_line_prefix)
+                (concat_fragment)
+                (newline))
+              (spaces)
+              (multi_concat_end)))))))
+  (newline))
+
+==================
+Multiline bytes with trailing whitespace anchor and escape
+==================
+
+def b = b"""
+    | ab  \
+    | cd\r
+    """;
+
+---
+
+(source_file
+  (newline)
+  (module_body
+    (module_binding
+      (def_binding
+        (spaces)
+        (identifier)
+        (spaces)
+        (spaces)
+        (primary
+          (bytes_expr
+            (multiline_bytes
+              (multi_bytes_start)
+              (newline)
+              (spaces)
+              (multiline_bytes_line
+                (multi_line_prefix)
+                (string_text)
+                (escape_sequence)
+                (newline))
+              (spaces)
+              (multiline_bytes_line
+                (multi_line_prefix)
+                (string_text)
+                (escape_sequence)
+                (newline))
+              (spaces)
+              (multi_quote_end)))))))
+  (newline))
+
+==================
+Empty multiline blocks coexist with empty single-line literals
+==================
+
+def a = """
+""";
+def b = r"""
+""";
+def c = ```
+```;
+def d = b"""
+""";
+def e = ["", ``, r"", b""];
+
+---
+
+(source_file
+  (newline)
+  (module_body
+    (module_binding
+      (def_binding
+        (spaces)
+        (identifier)
+        (spaces)
+        (spaces)
+        (primary
+          (string_expr
+            (string_literal
+              (multiline_string
+                (multi_string_start)
+                (newline)
+                (multi_quote_end)))))))
+    (newline)
+    (module_binding
+      (def_binding
+        (spaces)
+        (identifier)
+        (spaces)
+        (spaces)
+        (primary
+          (string_expr
+            (string_literal
+              (multiline_raw_string
+                (multi_raw_start)
+                (newline)
+                (multi_quote_end)))))))
+    (newline)
+    (module_binding
+      (def_binding
+        (spaces)
+        (identifier)
+        (spaces)
+        (spaces)
+        (primary
+          (concat_string
+            (multiline_concat_string
+              (multi_concat_start)
+              (newline)
+              (multi_concat_end))))))
+    (newline)
+    (module_binding
+      (def_binding
+        (spaces)
+        (identifier)
+        (spaces)
+        (spaces)
+        (primary
+          (bytes_expr
+            (multiline_bytes
+              (multi_bytes_start)
+              (newline)
+              (multi_quote_end))))))
+    (newline)
+    (module_binding
+      (def_binding
+        (spaces)
+        (identifier)
+        (spaces)
+        (spaces)
+        (primary
+          (array_expr
+            (array_item
+              (primary
+                (string_expr
+                  (string_literal
+                    (quote_start)
+                    (quote_end)))))
+            (spaces)
+            (array_item
+              (primary
+                (concat_string)))
+            (spaces)
+            (array_item
+              (primary
+                (string_expr
+                  (string_literal
+                    (raw_string
+                      (raw_start)
+                      (raw_end))))))
+            (spaces)
+            (array_item
+              (primary
+                (bytes_expr))))))))
+  (newline))
