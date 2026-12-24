@@ -3,11 +3,11 @@ Generic impl and annotated bindings
 ==================
 
 impl(T) Show for Box(T) {
-  show: fn(value) {
+  def show = fn(value) {
     let next: Box(Array(T)) = {item: [value.item]};
     let name: Int = 1 else { fail!("unreachable"); };
     Show.show(next)
-  },
+  };
 };
 
 ---
@@ -37,7 +37,9 @@ impl(T) Show for Box(T) {
         (newline)
         (spaces)
         (impl_member
+          (spaces)
           (identifier)
+          (spaces)
           (spaces)
           (primary
             (closure
@@ -114,17 +116,16 @@ impl(T) Show for Box(T) {
                       (spaces)))
                   (newline)
                   (spaces)
-                  (call_expr
-                    (dot_postfix_expr
-                      (primary
-                        (variable_expr
-                          (identifier)))
-                      (projection_suffix
+                  (dot_postfix_expr
+                    (primary
+                      (variable_expr
                         (identifier)))
-                    (arguments
-                      (primary
-                        (variable_expr
-                          (identifier))))))
+                    (method_call_suffix
+                      (identifier)
+                      (arguments
+                        (primary
+                          (variable_expr
+                            (identifier)))))))
                 (newline)
                 (spaces)))))
         (newline))))
@@ -199,8 +200,8 @@ Exponent patterns and nested declarations
 ==================
 
 def f = fn(x) {
-  trait Show { show: Fn(Self) -> String };
-  impl Show for Int { show: fn(value) { "int" } };
+  trait Show { decl show: Fn(Self) -> String; };
+  impl Show for Int { def show = fn(value) { "int" }; };
   match x { 1e2 => 1, 1.5e-2 => 2, _ => 0 }
 };
 
@@ -231,6 +232,7 @@ def f = fn(x) {
                   (spaces)
                   (spaces)
                   (trait_member
+                    (spaces)
                     (identifier)
                     (spaces)
                     (contract
@@ -259,7 +261,9 @@ def f = fn(x) {
                   (spaces)
                   (spaces)
                   (impl_member
+                    (spaces)
                     (identifier)
+                    (spaces)
                     (spaces)
                     (primary
                       (closure

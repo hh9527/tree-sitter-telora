@@ -268,17 +268,17 @@ static trait declarations, bounds, and implementations
 ==================
 
 trait Display {
-  display: Fn(Self) -> String,
+  decl display: Fn(Self) -> String;
 };
 type Endpoint = struct { host: String };
 impl Display for Endpoint {
-  display: fn(value) { value.host },
+  def display = fn(value) { value.host };
 };
 def render: for(T: Display + Property(DisplayBy)) Fn(T) -> String = fn(value) {
   Display.display(value)
 };
 impl(T: Property(DisplayBy)) Display for T {
-  display: fn(value) { "decorated" },
+  def display = fn(value) { "decorated" };
 };
 
 ---
@@ -294,6 +294,7 @@ impl(T: Property(DisplayBy)) Display for T {
         (newline)
         (spaces)
         (trait_member
+          (spaces)
           (identifier)
           (spaces)
           (contract
@@ -341,7 +342,9 @@ impl(T: Property(DisplayBy)) Display for T {
         (newline)
         (spaces)
         (impl_member
+          (spaces)
           (identifier)
+          (spaces)
           (spaces)
           (primary
             (closure
@@ -408,17 +411,16 @@ impl(T: Property(DisplayBy)) Display for T {
               (newline)
               (spaces)
               (block_body
-                (call_expr
-                  (dot_postfix_expr
-                    (primary
-                      (variable_expr
-                        (identifier)))
-                    (projection_suffix
+                (dot_postfix_expr
+                  (primary
+                    (variable_expr
                       (identifier)))
-                  (arguments
-                    (primary
-                      (variable_expr
-                        (identifier))))))
+                  (method_call_suffix
+                    (identifier)
+                    (arguments
+                      (primary
+                        (variable_expr
+                          (identifier)))))))
               (newline))))))
     (newline)
     (module_binding
@@ -448,7 +450,9 @@ impl(T: Property(DisplayBy)) Display for T {
         (newline)
         (spaces)
         (impl_member
+          (spaces)
           (identifier)
+          (spaces)
           (spaces)
           (primary
             (closure

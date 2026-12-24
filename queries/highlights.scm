@@ -82,6 +82,12 @@
 (impl_member
   (identifier) @function.method)
 
+(method_call_suffix
+  (identifier) @function.method)
+
+(associated_path_expr
+  (identifier) @function.method)
+
 (contract_expr
   (identifier) @type)
 

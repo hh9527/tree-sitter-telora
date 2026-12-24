@@ -54,6 +54,10 @@
     "named": true,
     "subtypes": [
       {
+        "type": "associated_path_expr",
+        "named": true
+      },
+      {
         "type": "binary_expr",
         "named": true
       },
@@ -212,6 +216,25 @@
         },
         {
           "type": "spread_item",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "associated_path_expr",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "call_expr",
+          "named": true
+        },
+        {
+          "type": "identifier",
           "named": true
         }
       ]
@@ -720,6 +743,10 @@
           "named": true
         },
         {
+          "type": "method_call_suffix",
+          "named": true
+        },
+        {
           "type": "postfix_intrinsic_suffix",
           "named": true
         },
@@ -953,6 +980,14 @@
         {
           "type": "identifier",
           "named": true
+        },
+        {
+          "type": "type_scheme",
+          "named": true
+        },
+        {
+          "type": "visibility",
+          "named": true
         }
       ]
     }
@@ -1153,6 +1188,29 @@
     "type": "metadata_suffix",
     "named": true,
     "fields": {}
+  },
+  {
+    "type": "method_call_suffix",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "arguments",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "type_arguments",
+          "named": true
+        }
+      ]
+    }
   },
   {
     "type": "module_binding",
