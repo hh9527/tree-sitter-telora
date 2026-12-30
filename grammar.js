@@ -65,6 +65,7 @@ module.exports = grammar({
   // still materialize as nodes so highlight/fold queries can see them.
   extras: $ => [
     $.comment,
+    $.block_comment,
     $.spaces,
     $.tabs,
     $.newline,
@@ -86,6 +87,7 @@ module.exports = grammar({
 
   externals: $ => [
     $.section_lparen,   // '\(' — two-char token
+    $.block_comment,    // nestable `/* ... */`
     $.raw_start,
     $.raw_text,
     $.raw_end,
@@ -125,7 +127,10 @@ module.exports = grammar({
     expression_statement: $ => seq($.expression, ';'),
 
     // ---------------------------------------------------------------- lexical
-    comment: $ => /#[^\r\n]*/,
+    comment: $ => choice(
+      token(/\/\/[^\r\n]*/),
+      token(/#[^\r\n]*/), // byte-0 shebang `#!...` and transitional legacy `#` comments
+    ),
     spaces: $ => / +/,
     tabs: $ => /\t+/,
     newline: $ => /\r\n|\r|\n/,

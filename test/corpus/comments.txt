@@ -1,0 +1,132 @@
+==================
+Line comments, shebang, and legacy hash comments
+==================
+
+#!/usr/bin/env telora
+// modern line comment
+def x = 1; // trailing line comment
+# legacy hash comment
+
+---
+
+(source_file
+  (newline)
+  (comment)
+  (newline)
+  (comment)
+  (newline)
+  (module_body
+    (module_binding
+      (def_binding
+        (spaces)
+        (identifier)
+        (spaces)
+        (spaces)
+        (primary
+          (int_expr)))))
+  (spaces)
+  (comment)
+  (newline)
+  (comment)
+  (newline))
+
+==================
+Block comments: empty, inline, multiline, and nested
+==================
+
+/**/
+def a = /* inline */ 1;
+def b = /* outer /* inner */ outer */ 2;
+def c = /*
+ * multiline
+ */ 3;
+
+---
+
+(source_file
+  (newline)
+  (block_comment)
+  (newline)
+  (module_body
+    (module_binding
+      (def_binding
+        (spaces)
+        (identifier)
+        (spaces)
+        (spaces)
+        (block_comment)
+        (spaces)
+        (primary
+          (int_expr))))
+    (newline)
+    (module_binding
+      (def_binding
+        (spaces)
+        (identifier)
+        (spaces)
+        (spaces)
+        (block_comment)
+        (spaces)
+        (primary
+          (int_expr))))
+    (newline)
+    (module_binding
+      (def_binding
+        (spaces)
+        (identifier)
+        (spaces)
+        (spaces)
+        (block_comment)
+        (spaces)
+        (primary
+          (int_expr)))))
+  (newline))
+
+==================
+Division and raw strings stay unaffected by comments
+==================
+
+def q = a / b / c;
+def r = r#"/* not a comment */ // also not"#;
+
+---
+
+(source_file
+  (newline)
+  (module_body
+    (module_binding
+      (def_binding
+        (spaces)
+        (identifier)
+        (spaces)
+        (spaces)
+        (binary_expr
+          (binary_expr
+            (primary
+              (variable_expr
+                (identifier)))
+            (spaces)
+            (spaces)
+            (primary
+              (variable_expr
+                (identifier))))
+          (spaces)
+          (spaces)
+          (primary
+            (variable_expr
+              (identifier))))))
+    (newline)
+    (module_binding
+      (def_binding
+        (spaces)
+        (identifier)
+        (spaces)
+        (spaces)
+        (primary
+          (string_expr
+            (string_literal
+              (raw_string
+                (raw_start)
+                (raw_text)
+                (raw_end))))))))
+  (newline))

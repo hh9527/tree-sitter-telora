@@ -51,6 +51,7 @@
 (data_format) @constant.builtin
 
 (comment) @comment
+(block_comment) @comment
 
 ; ---------------------------------------------------------------- functions
 (def_binding

@@ -19,6 +19,7 @@
 
 enum TokenType {
   SECTION_LPAREN,
+  BLOCK_COMMENT,
   RAW_START,
   RAW_TEXT,
   RAW_END,
@@ -53,6 +54,39 @@ static bool scan_section_lparen(TSLexer *lexer) {
   lexer->advance(lexer, false);
   if (lexer->lookahead != '(') return false;
   lexer->advance(lexer, false);
+  return true;
+}
+
+static bool scan_block_comment(TSLexer *lexer) {
+  if (lexer->eof(lexer) || lexer->lookahead != '/') return false;
+  lexer->advance(lexer, false);
+  if (lexer->eof(lexer) || lexer->lookahead != '*') return false;
+  lexer->advance(lexer, false);
+
+  unsigned depth = 1;
+  while (depth > 0) {
+    if (lexer->eof(lexer)) return false;
+    int32_t c = lexer->lookahead;
+    if (c == '/') {
+      lexer->advance(lexer, false);
+      if (!lexer->eof(lexer) && lexer->lookahead == '*') {
+        lexer->advance(lexer, false);
+        depth++;
+      }
+      continue;
+    }
+    if (c == '*') {
+      lexer->advance(lexer, false);
+      if (!lexer->eof(lexer) && lexer->lookahead == '/') {
+        lexer->advance(lexer, false);
+        depth--;
+      }
+      continue;
+    }
+    lexer->advance(lexer, false);
+  }
+  lexer->mark_end(lexer);
+  lexer->result_symbol = BLOCK_COMMENT;
   return true;
 }
 
@@ -315,7 +349,10 @@ bool tree_sitter_telora_external_scanner_scan(
     return scan_triple(lexer, '`', MULTI_CONCAT_END);
   }
 
-  // Section LParen and opening delimiters.
+  // Section LParen, nestable block comments, and opening delimiters.
+  if (valid_symbols[BLOCK_COMMENT] && lexer->lookahead == '/') {
+    return scan_block_comment(lexer);
+  }
   if (valid_symbols[SECTION_LPAREN] && lexer->lookahead == '\\') {
     if (scan_section_lparen(lexer)) {
       lexer->result_symbol = SECTION_LPAREN;

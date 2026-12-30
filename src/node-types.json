@@ -351,6 +351,12 @@
     }
   },
   {
+    "type": "comment",
+    "named": true,
+    "extra": true,
+    "fields": {}
+  },
+  {
     "type": "concat_string",
     "named": true,
     "fields": {},
@@ -2658,7 +2664,7 @@
     "named": false
   },
   {
-    "type": "comment",
+    "type": "block_comment",
     "named": true,
     "extra": true
   },

@@ -113,8 +113,23 @@
       ]
     },
     "comment": {
-      "type": "PATTERN",
-      "value": "#[^\\r\\n]*"
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "TOKEN",
+          "content": {
+            "type": "PATTERN",
+            "value": "\\/\\/[^\\r\\n]*"
+          }
+        },
+        {
+          "type": "TOKEN",
+          "content": {
+            "type": "PATTERN",
+            "value": "#[^\\r\\n]*"
+          }
+        }
+      ]
     },
     "spaces": {
       "type": "PATTERN",
@@ -4797,6 +4812,10 @@
     },
     {
       "type": "SYMBOL",
+      "name": "block_comment"
+    },
+    {
+      "type": "SYMBOL",
       "name": "spaces"
     },
     {
@@ -4830,6 +4849,10 @@
     {
       "type": "SYMBOL",
       "name": "section_lparen"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "block_comment"
     },
     {
       "type": "SYMBOL",
