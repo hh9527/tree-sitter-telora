@@ -65,6 +65,8 @@
 
 (parameter
   (identifier) @parameter)
+(parameter
+  (placeholder) @parameter)
 
 ; ---------------------------------------------------------------- types
 (type_binding

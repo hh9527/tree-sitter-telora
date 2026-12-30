@@ -401,7 +401,7 @@ module.exports = grammar({
 
     closure: $ => seq('fn', $.parameters, optional(seq('->', $.expression)), $.block),
     parameters: $ => seq('(', optional(seq($.parameter, repeat(seq(',', $.parameter)), optional(','))), ')'),
-    parameter: $ => seq($.identifier, optional(seq(':', $.expression))),
+    parameter: $ => seq(choice($.identifier, $.placeholder), optional(seq(':', $.expression))),
 
     arguments: $ => seq('(', optional(seq(choice($.splice_spread_expr, $.expression), repeat(seq(',', choice($.splice_spread_expr, $.expression))), optional(','))), ')'),
     type_arguments: $ => seq('[', $.type_argument, repeat(seq(',', $.type_argument)), optional(','), ']'),

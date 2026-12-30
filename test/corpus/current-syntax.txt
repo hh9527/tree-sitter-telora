@@ -304,3 +304,94 @@ def update = a | b <~ c == d |> f;
             (variable_expr
               (identifier)))))))
   (newline))
+
+==================
+Wildcard closure parameters
+==================
+
+def f1 = fn(_) { 42 };
+def f2 = fn(_, _) { 42 };
+def f3 = fn(_: Int, x: Int) -> Int { x };
+
+---
+
+(source_file
+  (newline)
+  (module_body
+    (module_binding
+      (def_binding
+        (spaces)
+        (identifier)
+        (spaces)
+        (spaces)
+        (primary
+          (closure
+            (parameters
+              (parameter
+                (placeholder)))
+            (spaces)
+            (block
+              (spaces)
+              (block_body
+                (primary
+                  (int_expr)))
+              (spaces))))))
+    (newline)
+    (module_binding
+      (def_binding
+        (spaces)
+        (identifier)
+        (spaces)
+        (spaces)
+        (primary
+          (closure
+            (parameters
+              (parameter
+                (placeholder))
+              (spaces)
+              (parameter
+                (placeholder)))
+            (spaces)
+            (block
+              (spaces)
+              (block_body
+                (primary
+                  (int_expr)))
+              (spaces))))))
+    (newline)
+    (module_binding
+      (def_binding
+        (spaces)
+        (identifier)
+        (spaces)
+        (spaces)
+        (primary
+          (closure
+            (parameters
+              (parameter
+                (placeholder)
+                (spaces)
+                (primary
+                  (variable_expr
+                    (identifier))))
+              (spaces)
+              (parameter
+                (identifier)
+                (spaces)
+                (primary
+                  (variable_expr
+                    (identifier)))))
+            (spaces)
+            (spaces)
+            (primary
+              (variable_expr
+                (identifier)))
+            (spaces)
+            (block
+              (spaces)
+              (block_body
+                (primary
+                  (variable_expr
+                    (identifier))))
+              (spaces)))))))
+  (newline))
